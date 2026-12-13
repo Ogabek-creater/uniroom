@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniRoom — Shaxsiy kabinet</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <a href="./index.html" class="brand">
+          <span class="brand-badge">UNIROOM</span>
+          <span>Auditoriya Monitoringi</span>
+        </a>
+        <a href="./index.html" class="nav-link">Monitoring</a>
+        <a href="./dashboard.html" class="nav-link active" id="dashNavLink">Kabinet</a>
+      </div>
+
+      <div class="nav-actions" id="navActions"></div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="page-header">
+      <h1 id="dashTitle">Shaxsiy kabinet</h1>
+      <p id="dashSubtitle">Yuborgan bron arizalaringizni boshqaring va holatini kuzating.</p>
+    </section>
+
+    <!-- Kirish talab qilinadigan holat -->
+    <section class="section-block" id="guestNotice" style="display: none; text-align:center; padding:40px;">
+      <p style="margin-bottom:14px; color:var(--text-muted);">Kabinetdan foydalanish uchun avval bosh sahifadan tizimga kiring.</p>
+      <a href="./index.html" class="btn btn-primary" style="text-decoration:none;">Bosh sahifaga o‘tish</a>
+    </section>
+
+    <!-- Asosiy kontent -->
+    <div id="dashContent" style="display: none;">
+      <!-- Foydalanuvchining o'z bronlari (ham user, ham admin uchun) -->
+      <section class="section-block">
+        <div class="section-head">
+          <h2>Mening bron so‘rovlarim</h2>
+          <a href="./index.html" class="btn btn-primary btn-sm" style="text-decoration:none;">+ Yangi bron</a>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Auditoriya</th>
+                <th>Sana va Juftlik</th>
+                <th>Maqsad / Mavzu</th>
+                <th>Guruh / Tashkilotchi</th>
+                <th>Holat</th>
+                <th>Amal</th>
+              </tr>
+            </thead>
+            <tbody id="myBookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FAQAT ADMIN UCHUN BO'LIM (user uchun yashirin va bloklangan) -->
+      <div id="adminArea" style="display: none;">
+        <section class="section-block">
+          <div class="section-head">
+            <h2>Dispetcher: Barcha bron so‘rovlari</h2>
+            <select id="adminStatusFilter" style="padding:8px 12px; border-radius:9px; border:1px solid var(--border);">
+              <option value="all">Barchasi</option>
+              <option value="pending" selected>Kutilayotganlar (Pending)</option>
+              <option value="approved">Tasdiqlanganlar</option>
+              <option value="rejected">Rad etilganlar</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Foydalanuvchi</th>
+                  <th>Auditoriya</th>
+                  <th>Sana va Juftlik</th>
+                  <th>Mavzu / Guruh</th>
+                  <th>Holat</th>
+                  <th>Dispetcher qarori</th>
+                </tr>
+              </thead>
+              <tbody id="adminBookingsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:20px; margin-bottom:40px;">
+          <section class="section-block" style="margin-bottom:0;">
+            <div class="section-head">
+              <h2>Yangi auditoriya qo‘shish</h2>
+            </div>
+            <form id="addRoomForm" class="modal-body">
+              <div class="field">
+                <label>Xona kodi</label>
+                <input type="text" id="roomCode" placeholder="Masalan: D-104" required />
+              </div>
+              <div class="field">
+                <label>Auditoriya nomi</label>
+                <input type="text" id="roomName" placeholder="Masalan: Dasturiy injiniring xonasi" required />
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="field">
+                  <label>Bino</label>
+                  <input type="text" id="roomBuilding" placeholder="D-bino" required />
+                </div>
+                <div class="field">
+                  <label>Qavat</label>
+                  <input type="number" id="roomFloor" min="0" value="1" required />
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="field">
+                  <label>Sig‘im (kishi)</label>
+                  <input type="number" id="roomCapacity" min="1" value="30" required />
+                </div>
+                <div class="field">
+                  <label>Turi</label>
+                  <select id="roomType">
+                    <option value="lecture">Ma'ruza zali</option>
+                    <option value="lab">Laboratoriya</option>
+                    <option value="computer">Kompyuter xonasi</option>
+                    <option value="conference">Konferensiya</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Kompyuterlar soni</label>
+                <input type="number" id="roomComputers" min="0" value="0" />
+              </div>
+              <div class="checkboxes">
+                <label><input type="checkbox" id="roomProjector" checked /> Proyektor</label>
+                <label><input type="checkbox" id="roomAc" /> Konditsioner</label>
+              </div>
+              <button class="btn btn-primary" type="submit">Auditoriyani qo‘shish</button>
+            </form>
+          </section>
+
+          <section class="section-block" style="margin-bottom:0;">
+            <div class="section-head">
+              <h2>Auditoriyalar bandlik monitoringi</h2>
+            </div>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
+              Tasdiqlangan dars va tadbirlar soni bo‘yicha auditoriyalar yuklamasi:
+            </p>
+            <div id="occupancyBars"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- Pending bronni tahrirlash modali (foydalanuvchi uchun) -->
+  <div class="modal-backdrop" id="editBookingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Bron arizasini tahrirlash</h2>
+        <button class="close-btn" id="closeEditBookingModal" type="button">&times;</button>
+      </div>
+      <form id="editBookingForm" class="modal-body">
+        <input type="hidden" id="editBookingId" />
+        <input type="hidden" id="editBookingRoomCapacity" />
+
+        <div class="field">
+          <label for="editBookingPurpose">Maqsad turi</label>
+          <select id="editBookingPurpose" required>
+            <option value="class">O‘quv mashg‘uloti (dars / amaliyot / lab)</option>
+            <option value="event">Tadbir / Seminar / Uchrashuv</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="editBookingTitle">Dars mavzusi yoki tadbir nomi</label>
+          <input type="text" id="editBookingTitle" required />
+        </div>
+
+        <div class="field">
+          <label for="editBookingGroup">Guruh raqami yoki mas’ul / tashkilotchi</label>
+          <input type="text" id="editBookingGroup" required />
+        </div>
+
+        <div class="field">
+          <label for="editBookingAttendees">Ishtirokchilar soni</label>
+          <input type="number" id="editBookingAttendees" min="1" placeholder="Ixtiyoriy" />
+        </div>
+
+        <div class="modal-footer" style="padding-left:0; padding-right:0; padding-bottom:0; background:none; border-top:none;">
+          <button class="btn btn-outline" type="button" id="cancelEditBookingBtn">Bekor qilish</button>
+          <button class="btn btn-primary" type="submit">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auditoriyani tahrirlash modali (faqat admin uchun) -->
+  <div class="modal-backdrop" id="editRoomModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editRoomModalTitle">Auditoriyani tahrirlash</h2>
+        <button class="close-btn" id="closeEditRoomModal" type="button">&times;</button>
+      </div>
+      <form id="editRoomForm" class="modal-body">
+        <input type="hidden" id="editRoomId" />
+
+        <div class="field">
+          <label for="editRoomName">Auditoriya nomi</label>
+          <input type="text" id="editRoomName" required />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="field">
+            <label for="editRoomBuilding">Bino</label>
+            <input type="text" id="editRoomBuilding" required />
+          </div>
+          <div class="field">
+            <label for="editRoomFloor">Qavat</label>
+            <input type="number" id="editRoomFloor" min="0" required />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="field">
+            <label for="editRoomCapacity">Sig‘im (kishi)</label>
+            <input type="number" id="editRoomCapacity" min="1" required />
+          </div>
+          <div class="field">
+            <label for="editRoomType">Turi</label>
+            <select id="editRoomType">
+              <option value="lecture">Ma'ruza zali</option>
+              <option value="lab">Laboratoriya</option>
+              <option value="computer">Kompyuter xonasi</option>
+              <option value="conference">Konferensiya / Seminar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="editRoomComputers">Kompyuterlar soni</label>
+          <input type="number" id="editRoomComputers" min="0" />
+        </div>
+
+        <div class="field">
+          <label for="editRoomNotes">Izoh</label>
+          <input type="text" id="editRoomNotes" placeholder="Ixtiyoriy izoh" />
+        </div>
+
+        <div class="checkboxes">
+          <label><input type="checkbox" id="editRoomProjector" /> Proyektor</label>
+          <label><input type="checkbox" id="editRoomAc" /> Konditsioner</label>
+          <label><input type="checkbox" id="editRoomActive" /> Faol xona</label>
+        </div>
+
+        <div class="modal-footer" style="padding-left:0; padding-right:0; padding-bottom:0; background:none; border-top:none;">
+          <button class="btn btn-outline" type="button" id="cancelEditRoomBtn">Bekor qilish</button>
+          <button class="btn btn-primary" type="submit">O‘zgarishlarni saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniRoom — Auditoriyalar Monitoringi va Bron Tizimi</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <a href="./index.html" class="brand">
+          <span class="brand-badge">UNIROOM</span>
+          <span>Auditoriya Monitoringi</span>
+        </a>
+        <a href="./index.html" class="nav-link active">Monitoring</a>
+        <a href="./dashboard.html" class="nav-link" id="navDashLink">Kabinet</a>
+        <button class="nav-link" id="openArchBtn" type="button" style="border:none; background:transparent; cursor:pointer;">Arxitektura</button>
+      </div>
+
+      <div class="nav-actions" id="navActions">
+        <span class="user-chip" id="liveIndicator">● Real-time faol</span>
+        <button class="btn btn-outline btn-sm" id="openAuthBtn" type="button">Kirish / Ro‘yxatdan o‘tish</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>Auditoriyalar holati va onlayn bron qilish</h1>
+      <p>Tanlangan sana va juftlik bo‘yicha o‘quv xonalari bandligini real vaqtda kuzating, haftalik jadvalni tekshiring va mashg‘ulot yoki tadbir uchun joy band qiling.</p>
+    </section>
+
+    <!-- Statistika -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Jami faol auditoriyalar</div>
+        <div class="stat-value" id="statTotalRooms">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tanlangan vaqtda bo‘sh</div>
+        <div class="stat-value success" id="statFreeRooms">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tasdiqlangan bandlik</div>
+        <div class="stat-value danger" id="statBookedRooms">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ko‘rib chiqilayotgan arizalar</div>
+        <div class="stat-value warning" id="statPendingCount">0</div>
+      </div>
+    </section>
+
+    <!-- Tezkor chip-filtrlar -->
+    <div class="quick-chips" id="quickChips">
+      <button type="button" class="quick-chip active" data-preset="all">Barcha xonalar</button>
+      <button type="button" class="quick-chip" data-preset="free-now">Faqat bo‘shlar</button>
+      <button type="button" class="quick-chip" data-preset="large">Katta zallar (50+ o‘rin)</button>
+      <button type="button" class="quick-chip" data-preset="computer">Kompyuter sinflari</button>
+      <button type="button" class="quick-chip" data-preset="comfort">Proyektor + Konditsioner</button>
+      <button type="button" class="quick-chip" data-preset="morning">Ertalabki juftliklar (1–2)</button>
+      <button type="button" class="quick-chip" data-preset="afternoon">Kunduzgi juftliklar (3–5)</button>
+    </div>
+
+    <!-- Filtrlash paneli -->
+    <section class="filter-panel">
+      <div class="filter-grid">
+        <div class="field">
+          <label for="filterDate">Sana</label>
+          <input type="date" id="filterDate" />
+        </div>
+
+        <div class="field">
+          <label for="filterSlot">Juftlik / Vaqt oralig‘i</label>
+          <select id="filterSlot">
+            <option value="all">Barcha juftliklar (kunlik)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filterBuilding">Bino</label>
+          <select id="filterBuilding">
+            <option value="all">Barcha binolar</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filterType">Auditoriya turi</label>
+          <select id="filterType">
+            <option value="all">Barcha turlar</option>
+            <option value="lecture">Ma'ruza zali</option>
+            <option value="lab">Laboratoriya</option>
+            <option value="computer">Kompyuter xonasi</option>
+            <option value="conference">Konferensiya / Seminar</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filterCapacity">Minimal sig‘im (kishi)</label>
+          <input type="number" id="filterCapacity" min="0" placeholder="Masalan: 30" />
+        </div>
+
+        <div class="field">
+          <label for="filterSearch">Xona kodi yoki nomi</label>
+          <input type="text" id="filterSearch" placeholder="Masalan: A-101, IT..." />
+        </div>
+      </div>
+
+      <div class="filter-extras">
+        <div class="checkboxes">
+          <label><input type="checkbox" id="filterProjector" /> Proyektor bor</label>
+          <label><input type="checkbox" id="filterAc" /> Konditsioner bor</label>
+          <label><input type="checkbox" id="filterOnlyFree" /> Faqat bo‘sh xonalar</label>
+        </div>
+        <div class="action-group">
+          <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">CSV yuklab olish</button>
+          <button class="btn btn-outline btn-sm" id="printBtn" type="button">Chop etish</button>
+          <button class="btn btn-outline btn-sm" id="resetFiltersBtn" type="button">Filtrlarni tozalash</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ko'rinish almashtirgich -->
+    <div class="view-tabs">
+      <button class="tab-btn active" id="viewCardsBtn" type="button">Kartochkalar</button>
+      <button class="tab-btn" id="viewMatrixBtn" type="button">Kunlik matritsa</button>
+      <button class="tab-btn" id="viewWeeklyBtn" type="button">Haftalik jadval</button>
+    </div>
+
+    <!-- Kartochkalar ro'yxati -->
+    <section class="rooms-grid" id="roomsGrid">
+      <div class="empty-state">Ma’lumotlar yuklanmoqda...</div>
+    </section>
+
+    <!-- Kunlik Jadval matritsasi -->
+    <section class="table-card" id="matrixSection" style="display: none;">
+      <table class="matrix-table" id="matrixTable"></table>
+    </section>
+
+    <!-- Haftalik Jadval (1 ta auditoriya bo'yicha) -->
+    <section class="section-block" id="weeklySection" style="display: none;">
+      <div class="section-head">
+        <h2>Auditoriyaning haftalik bandlik jadvali</h2>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <select id="weeklyRoomSelect" style="padding:8px 12px; border-radius:9px; border:1px solid var(--stroke-subtle);"></select>
+          <span class="cell-meta" id="weeklyRangeLabel"></span>
+        </div>
+      </div>
+      <div class="table-card" style="margin-bottom:0; box-shadow:none;">
+        <table class="matrix-table" id="weeklyTable"></table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tizim arxitekturasi modali -->
+  <div class="modal-backdrop" id="archModal">
+    <div class="modal" style="max-width: 620px;">
+      <div class="modal-header">
+        <h2>UniRoom Tizim Arxitekturasi</h2>
+        <button class="close-btn" id="closeArchModal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="arch-card">
+          <h4>1. Ma’lumotlar bazasi (PostgreSQL + Supabase)</h4>
+          <p><code>profiles</code>, <code>rooms</code> va <code>bookings</code> jadvallari o‘zaro bog‘langan. Bir auditoriya va bir vaqt oralig‘ida faqat bitta <code>approved</code> bron bo‘lishini ta’minlovchi qisman unikal indeks (partial unique index) o‘rnatilgan.</p>
+        </div>
+        <div class="arch-card">
+          <h4>2. Rolga asoslangan xavfsizlik (RBAC + RLS)</h4>
+          <p>Row Level Security siyosatlari va <code>is_admin()</code> funksiyasi orqali oddiy foydalanuvchi faqat o‘z arizalarini boshqaradi, dispetcher/admin esa tasdiqlash, rad etish va auditoriya fondini yangilash huquqiga ega.</p>
+        </div>
+        <div class="arch-card">
+          <h4>3. Aqlli ziddiyat tahlili va Real-time sinxronizatsiya</h4>
+          <p>Tanlangan vaqt band bo‘lsa, tizim bo‘sh muqobil auditoriyalarni tavsiya etadi; <code>postgres_changes</code> obunasi orqali o‘zgarishlar sahifani yangilamasdan aks etadi.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" id="closeArchBtn">Tushunarli</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auditoriya pasporti / Batafsil ko'rish modali -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal" style="max-width: 580px;">
+      <div class="modal-header">
+        <h2 id="detailModalTitle">Auditoriya pasporti</h2>
+        <button class="close-btn" id="closeDetailModal" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" type="button" id="closeDetailBtn">Yopish</button>
+        <button class="btn btn-primary" type="button" id="detailBookNowBtn">Shu xonani bron qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bron qilish modali -->
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="bookingModalTitle">Auditoriyani bron qilish</h2>
+        <button class="close-btn" id="closeBookingModal" type="button">&times;</button>
+      </div>
+      <form id="bookingForm" class="modal-body">
+        <input type="hidden" id="bookingRoomId" />
+
+        <div class="field">
+          <label for="bookingDate">Sana</label>
+          <input type="date" id="bookingDate" required />
+        </div>
+
+        <div class="field">
+          <label for="bookingSlot">Vaqt oralig‘i (juftlik)</label>
+          <select id="bookingSlot" required></select>
+        </div>
+
+        <div id="conflictAlert" class="conflict-box" style="display: none;"></div>
+
+        <div class="field">
+          <label for="bookingPurpose">Maqsad turi</label>
+          <select id="bookingPurpose" required>
+            <option value="class">O‘quv mashg‘uloti (dars / amaliyot / lab)</option>
+            <option value="event">Tadbir / Seminar / Uchrashuv</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bookingTitle">Dars mavzusi yoki tadbir nomi</label>
+          <input type="text" id="bookingTitle" placeholder="Masalan: Web-tizimlar amaliy mashg‘ulot" required />
+        </div>
+
+        <div class="field">
+          <label for="bookingGroup">Guruh raqami yoki mas’ul / tashkilotchi</label>
+          <input type="text" id="bookingGroup" placeholder="Masalan: AT-21 guruh" required />
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" id="cancelBookingBtn">Bekor qilish</button>
+          <button class="btn btn-primary" type="submit" id="submitBookingBtn">So‘rov yuborish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth modali -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="authModalTitle">Tizimga kirish</h2>
+        <button class="close-btn" id="closeAuthModal" type="button">&times;</button>
+      </div>
+
+      <form id="authForm" class="modal-body">
+        <div class="field" id="registerNameField" style="display: none;">
+          <label for="authFullName">F.I.Sh.</label>
+          <input type="text" id="authFullName" placeholder="Masalan: Karimov Javohir" />
+        </div>
+
+        <div class="field" id="registerDeptField" style="display: none;">
+          <label for="authDept">Kafedra / Guruh / Bo‘lim</label>
+          <input type="text" id="authDept" placeholder="Masalan: AT-21 guruh yoki Axborot texnologiyalari kafedrasi" />
+        </div>
+
+        <div class="field">
+          <label for="authEmail">Elektron pochta (Email)</label>
+          <input type="email" id="authEmail" placeholder="javohir@university.uz" required />
+        </div>
+
+        <div class="field">
+          <label for="authPassword">Parol</label>
+          <input type="password" id="authPassword" minlength="6" placeholder="Kamida 6 ta belgi" required />
+        </div>
+
+        <div class="modal-footer" style="justify-content: space-between;">
+          <button class="btn btn-outline btn-sm" type="button" id="toggleAuthModeBtn">Ro‘yxatdan o‘tish</button>
+          <button class="btn btn-primary" type="submit" id="submitAuthBtn">Kirish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
